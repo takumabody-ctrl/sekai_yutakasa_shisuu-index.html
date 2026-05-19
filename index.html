@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="年収・資産・生活環境から、世界の同年代の中であなたが上位何%の豊かさかを計算する無料診断ツール。日本にいるアドバンテージを可視化。">
+<meta property="og:title" content="世界の同い年と比べた「あなたの豊かさ指数」">
+<meta property="og:description" content="日本の中で比べると不安。でも世界で比べると視野が変わる。">
+<meta property="og:type" content="website">
+<title>世界の同い年と比べた「あなたの豊かさ指数」｜上位何%か秒で診断</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #14141a;
+  --card: #1a1a22;
+  --card-hover: #22222c;
+  --card-border: #2a2a35;
+  --gold: #ffd54a;
+  --gold-light: #ffe88a;
+  --gold-dark: #c8a02d;
+  --emerald: #10b981;
+  --emerald-light: #34d399;
+  --emerald-dark: #059669;
+  --text: #f0f0f0;
+  --text-dim: #a0a0a8;
+  --muted: #6a6a72;
+  --green: #4ade80;
+  --yellow: #facc15;
+  --red: #ef4444;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  padding: 16px;
+  padding-bottom: 80px;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(16,185,129,0.06) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(255,213,74,0.05) 0%, transparent 40%),
+    radial-gradient(ellipse at top, #0a1a14 0%, var(--bg) 60%);
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* World map decorative background (SVG-style continents) */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image:
+    radial-gradient(ellipse 200px 100px at 25% 35%, rgba(16,185,129,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 150px 80px at 60% 40%, rgba(16,185,129,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 180px 60px at 75% 55%, rgba(16,185,129,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 100px 50px at 45% 65%, rgba(16,185,129,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 80px 50px at 85% 35%, rgba(16,185,129,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+  animation: mapGlow 8s ease-in-out infinite alternate;
+}
+
+@keyframes mapGlow {
+  0% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+.container {
+  max-width: 580px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 32px 8px 24px;
+}
+
+h1 {
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--emerald) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+header .subtitle {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+header .badge {
+  display: inline-block;
+  background: rgba(255,213,74,0.15);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* Card */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+}
+
+.card h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card h2 .step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+  color: white;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+label.field { display: block; margin-bottom: 14px; }
+label.field:last-child { margin-bottom: 0; }
+label.field .lbl {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+input[type="number"] {
+  width: 100%;
+  padding: 13px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-family: inherit;
+  font-weight: 700;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(16,185,129,0.2);
+}
+
+/* Income mode toggle */
+.mode-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.mode-btn {
+  padding: 10px 4px;
+  background: var(--bg2);
+  border: 2px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.mode-btn:hover { border-color: var(--emerald); }
+
+.mode-btn.active {
+  background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+  border-color: var(--emerald);
+  color: white;
+  box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+}
+
+/* Quick preset row */
+.quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.quick-btn {
+  flex: 1 1 calc(20% - 5px);
+  min-width: 70px;
+  padding: 9px 6px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.quick-btn:hover { border-color: var(--emerald); }
+
+.quick-btn.active {
+  background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+  border-color: var(--emerald);
+  color: white;
+  box-shadow: 0 2px 8px rgba(16,185,129,0.25);
+}
+
+.income-input-wrap {
+  display: block;
+}
+
+.income-input-wrap.hidden { display: none; }
+
+.student-msg {
+  display: none;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(255,213,74,0.1), rgba(16,185,129,0.05));
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--gold-light);
+  line-height: 1.7;
+}
+
+.student-msg.show { display: block; }
+
+/* Option buttons */
+.opt-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.opt-btn {
+  flex: 1 1 calc(50% - 3px);
+  padding: 10px 8px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.opt-btn:hover { border-color: var(--emerald); background: var(--card-hover); }
+
+.opt-btn.active {
+  background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+  border-color: var(--emerald);
+  color: white;
+  box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+}
+
+.opt-btn.full { flex-basis: 100%; }
+.opt-btn.third { flex: 1 1 calc(33% - 4px); }
+
+.field-group {
+  margin-bottom: 16px;
+}
+
+.field-group .group-label {
+  font-size: 0.88rem;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* Calc button */
+.calc-btn {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  border: none;
+  border-radius: 14px;
+  color: #1a1a1a;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: 0.05em;
+  box-shadow: 0 6px 24px rgba(255,213,74,0.35), 0 0 30px rgba(255,213,74,0.15);
+  transition: transform 0.1s;
+  margin: 8px 0 14px;
+}
+
+.calc-btn:active { transform: scale(0.98); }
+
+/* Loading screen */
+.loading-screen {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.loading-screen.show { display: block; }
+
+.earth-spin {
+  font-size: 5rem;
+  display: inline-block;
+  animation: spinEarth 3s linear infinite;
+  filter: drop-shadow(0 0 24px rgba(16,185,129,0.5));
+}
+
+@keyframes spinEarth {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  color: var(--emerald-light);
+  font-size: 1.1rem;
+  font-weight: 900;
+  margin-top: 20px;
+  letter-spacing: 0.1em;
+  animation: loadingPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes loadingPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.loading-subtext {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  margin-top: 10px;
+}
+
+/* Result screen */
+.result-screen { display: none; animation: fadeIn 0.5s ease; }
+.result-screen.show { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Main display */
+.main-display {
+  background: linear-gradient(135deg, #14140a 0%, #0a1a10 100%);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 36px 20px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 32px rgba(255,213,74,0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.main-display::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(255,213,74,0.12) 0%, transparent 50%);
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.6; }
+}
+
+.main-display .earth-icon {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+  animation: floatEarth 4s ease-in-out infinite;
+  position: relative;
+}
+
+@keyframes floatEarth {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.main-display .label-top {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+  position: relative;
+  line-height: 1.7;
+}
+
+.main-display .label-top strong {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.main-display .upper-line {
+  font-size: 1.1rem;
+  color: var(--text);
+  margin-bottom: 4px;
+  font-weight: 700;
+  position: relative;
+}
+
+.main-display .main-num {
+  font-size: clamp(3.5rem, 18vw, 5.8rem);
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 32px rgba(255,213,74,0.5);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  position: relative;
+  font-feature-settings: "tnum";
+}
+
+.main-display .main-unit {
+  font-size: 1.5rem;
+  color: var(--text);
+  margin-top: 4px;
+  font-weight: 900;
+  position: relative;
+}
+
+.main-display .descriptor {
+  font-size: 0.95rem;
+  color: var(--emerald-light);
+  margin-top: 12px;
+  font-weight: 700;
+  position: relative;
+}
+
+/* Score card */
+.score-card {
+  background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.02));
+  border: 2px solid var(--emerald);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.score-card .score-label {
+  font-size: 0.88rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.score-card .score-num {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--emerald-light);
+  font-feature-settings: "tnum";
+  line-height: 1;
+}
+
+.score-card .score-rate-comment {
+  margin-top: 10px;
+  padding: 10px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* Section title */
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 18px 0 12px;
+}
+
+/* Comparison card */
+.compare-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 12px;
+  animation: slideInUp 0.6s ease backwards;
+  border-left: 4px solid var(--emerald);
+}
+
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.compare-card h3 {
+  font-size: 1rem;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.compare-card .big-text {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.compare-card .big-text strong {
+  color: var(--emerald-light);
+  font-weight: 900;
+  font-size: 1.2rem;
+}
+
+.compare-card .detail {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  background: var(--bg2);
+  padding: 10px 12px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+
+/* Check list */
+.check-list {
+  list-style: none;
+  margin: 12px 0 0;
+}
+
+.check-list li {
+  padding: 10px 0 10px 32px;
+  position: relative;
+  font-size: 0.92rem;
+  color: var(--text);
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+  animation: fadeInLeft 0.5s ease backwards;
+}
+
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.check-list li:last-child { border-bottom: none; }
+
+.check-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 22px;
+  height: 22px;
+  background: var(--emerald);
+  color: #000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.78rem;
+}
+
+.check-list li .stat {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+/* Advantage list (Japan benefits) */
+.advantage-list {
+  list-style: none;
+  margin: 8px 0 0;
+}
+
+.advantage-list li {
+  padding: 8px 0 8px 28px;
+  position: relative;
+  font-size: 0.92rem;
+  color: var(--text);
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+}
+
+.advantage-list li:last-child { border-bottom: none; }
+
+.advantage-list li::before {
+  content: '🇯🇵';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  font-size: 0.9rem;
+}
+
+/* Perspective card */
+.perspective-card {
+  background: linear-gradient(135deg, #1a1a14 0%, #14140a 100%);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 22px 18px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.perspective-card .text {
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--text);
+}
+
+.perspective-card .text strong {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.perspective-card .quote {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--emerald-light);
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255,255,255,0.15);
+  line-height: 1.7;
+}
+
+/* Action list */
+.action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action-item {
+  background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.02));
+  border: 1px solid var(--emerald-dark);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 12px;
+  align-items: center;
+  animation: fadeInUp 0.6s ease backwards;
+}
+
+.action-item .num {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.85rem;
+}
+
+.action-item .text {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  font-weight: 700;
+}
+
+/* Share */
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.share-btn {
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.share-btn:active { transform: scale(0.98); }
+.share-btn.copy { border-color: var(--gold); color: var(--gold); }
+.share-btn.x { background: #000; border-color: #fff; }
+
+.retry-btn {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 8px;
+}
+
+/* Sister links */
+.sister-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.sister-link {
+  background: var(--card);
+  border: 1px dashed var(--card-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-align: center;
+  text-decoration: none;
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: all 0.15s;
+}
+
+.sister-link.purple { border-color: #a855f7; color: #a855f7; }
+.sister-link.teal { border-color: #14b8a6; color: #14b8a6; }
+.sister-link:hover { background: var(--card-hover); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--gold);
+  color: #1a1a1a;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* Footer */
+footer {
+  margin-top: 32px;
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+footer .quote {
+  font-size: 0.95rem;
+  color: var(--gold-light);
+  font-style: italic;
+  margin-bottom: 12px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  line-height: 1.8;
+}
+
+footer .disclaimer {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 12px;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <span class="badge">🌍 GLOBAL PERSPECTIVE・無料</span>
+    <h1>世界の同い年と比べた<br>「あなたの豊かさ指数」</h1>
+    <p class="subtitle">日本の中で比べると不安。<br>でも世界で比べると視野が変わる。</p>
+  </header>
+
+  <!-- Input screen -->
+  <div id="inputScreen">
+
+    <!-- STEP 1: Basic -->
+    <div class="card">
+      <h2><span class="step-num">1</span>基本情報</h2>
+      <label class="field">
+        <span class="lbl">👤 現在の年齢</span>
+        <input type="number" id="age" value="30" min="10" max="100" inputmode="numeric">
+      </label>
+      <label class="field" style="margin-bottom:0;">
+        <span class="lbl">🌏 居住国</span>
+        <div style="background:var(--bg2);border:1px solid var(--card-border);border-radius:8px;padding:13px;color:var(--gold);font-weight:700;">🇯🇵 日本</div>
+      </label>
+    </div>
+
+    <!-- STEP 2: Income/Assets -->
+    <div class="card">
+      <h2><span class="step-num">2</span>収入と資産</h2>
+
+      <div class="field-group">
+        <span class="group-label">💴 収入の入力方法</span>
+        <div class="mode-row" id="incomeMode">
+          <button type="button" class="mode-btn active" data-mode="annual">年収で入力</button>
+          <button type="button" class="mode-btn" data-mode="monthly">月収で入力</button>
+          <button type="button" class="mode-btn" data-mode="student">学生・無収入</button>
+        </div>
+
+        <div class="income-input-wrap" id="incomeInputWrap">
+          <span class="group-label" id="incomeLabel" style="font-size:0.78rem;color:var(--text-dim);">💡 クイック選択（万円）</span>
+          <div class="quick-row" id="quickIncome"></div>
+          <input type="number" id="incomeInput" value="400" min="0" max="1000000" inputmode="numeric">
+        </div>
+
+        <div class="student-msg" id="studentMsg">
+          🌱 収入がない今でも、日本の教育・安全な環境・インターネットにアクセスできていること自体が、世界では特別なことです。
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-bottom:0;">
+        <span class="group-label">🏦 現在の資産総額（貯金＋投資）</span>
+        <div class="opt-grid" id="assetOpts">
+          <button type="button" class="opt-btn active third" data-key="0">0円</button>
+          <button type="button" class="opt-btn third" data-key="50">〜50万</button>
+          <button type="button" class="opt-btn third" data-key="100">〜100万</button>
+          <button type="button" class="opt-btn third" data-key="300">〜300万</button>
+          <button type="button" class="opt-btn third" data-key="500">〜500万</button>
+          <button type="button" class="opt-btn third" data-key="1000">〜1000万</button>
+          <button type="button" class="opt-btn full" data-key="1000plus">1000万以上</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Life Environment -->
+    <div class="card">
+      <h2><span class="step-num">3</span>生活環境</h2>
+
+      <div class="field-group">
+        <span class="group-label">🏠 住居</span>
+        <div class="opt-grid" id="housingOpts">
+          <button type="button" class="opt-btn" data-key="own">持ち家</button>
+          <button type="button" class="opt-btn active" data-key="rent_solo">賃貸（一人暮らし）</button>
+          <button type="button" class="opt-btn" data-key="rent_fam">賃貸（家族と）</button>
+          <button type="button" class="opt-btn" data-key="home">実家</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="group-label">🍱 食事</span>
+        <div class="opt-grid" id="foodOpts">
+          <button type="button" class="opt-btn active full" data-key="full">毎日3食食べられる</button>
+          <button type="button" class="opt-btn full" data-key="tight">食費を切り詰めている</button>
+          <button type="button" class="opt-btn full" data-key="lack">食べるものに困った経験がある</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="group-label">🏥 医療</span>
+        <div class="opt-grid" id="medicalOpts">
+          <button type="button" class="opt-btn active full" data-key="anytime">病院に行きたい時に行ける</button>
+          <button type="button" class="opt-btn full" data-key="hold">お金が心配で病院を我慢することがある</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="group-label">🎓 教育</span>
+        <div class="opt-grid" id="educationOpts">
+          <button type="button" class="opt-btn active full" data-key="high">高校・大学・専門卒業 or 在学中</button>
+          <button type="button" class="opt-btn full" data-key="middle">中学卒業まで</button>
+          <button type="button" class="opt-btn full" data-key="none">教育を受けられなかった経験あり</button>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-bottom:0;">
+        <span class="group-label">📱 インターネット</span>
+        <div class="opt-grid" id="netOpts">
+          <button type="button" class="opt-btn active full" data-key="own">スマホ・PCを持っている</button>
+          <button type="button" class="opt-btn full" data-key="share">共用・限定的に使える</button>
+          <button type="button" class="opt-btn full" data-key="none">ほぼ使えない</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn" id="calcBtn">🌍 世界と比べて診断する</button>
+  </div>
+
+  <!-- Loading screen -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="card">
+      <div class="earth-spin">🌍</div>
+      <div class="loading-text">世界80億人と照合中...</div>
+      <div class="loading-subtext">World Bank / WHO / UNESCO データと比較しています</div>
+    </div>
+  </div>
+
+  <!-- Result screen -->
+  <div class="result-screen" id="resultScreen">
+    <div id="resultContent"></div>
+
+    <div class="share-row">
+      <button class="share-btn copy" id="copyBtn">📋 結果コピー</button>
+      <button class="share-btn x" id="xBtn">𝕏 でシェア</button>
+    </div>
+    <button class="retry-btn" id="retryBtn">↺ もう一度診断する</button>
+
+    <!-- Sister links -->
+    <div class="sister-block">
+      <a href="../jinsei_jiyu_jikan/index.html" class="sister-link purple">
+        🟣 姉妹ツール: 人生の残り自由時間 可視化ショックツール →
+      </a>
+      <a href="../tedori_shock_keisan/index.html" class="sister-link teal">
+        💰 姉妹ツール: 手取り額 ショック計算機 →
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="quote">
+      日本の中で比べると、自分は豊かじゃないと感じる。<br>
+      でも世界の同い年と比べると、視点が変わる。<br>
+      <strong>今持っているものを、一度だけ正確に数えてみよう。</strong>
+    </div>
+    <div class="disclaimer">
+      ※ 豊かさ指数は World Bank（2024年・PPP調整後）・WHO・UNESCO・UNICEF の公開統計を参考にしたエンタメ目的の参考値です。<br>
+      ※ 現状に満足することを推奨するものではありません。<br>
+      ※ あくまで「視点を広げるきっかけ」としてご利用ください。
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+'use strict';
+
+// ===== World income distribution (World Bank 2024 PPP-adjusted, in JPY) =====
+// 世界の所得分布パーセンタイル（参考: World Bank 2024）
+const WORLD_INCOME_DIST = [
+  { yen: 0,        pct: 0 },
+  { yen: 65000,    pct: 5 },
+  { yen: 130000,   pct: 10 },
+  { yen: 260000,   pct: 25 },
+  { yen: 650000,   pct: 50 },
+  { yen: 2000000,  pct: 75 },
+  { yen: 4300000,  pct: 90 },
+  { yen: 16000000, pct: 99 },
+  { yen: 50000000, pct: 99.9 },
+];
+
+// 年収（円）→ 世界パーセンタイル
+function incomeToPercentile(yen) {
+  for (let i = 0; i < WORLD_INCOME_DIST.length - 1; i++) {
+    const cur = WORLD_INCOME_DIST[i];
+    const next = WORLD_INCOME_DIST[i + 1];
+    if (yen <= next.yen) {
+      const ratio = (yen - cur.yen) / (next.yen - cur.yen);
+      return cur.pct + (next.pct - cur.pct) * ratio;
+    }
+  }
+  return 99.9;
+}
+
+// 資産（万円キー）→ 20点満点
+const ASSET_SCORE = {
+  '0': 4,
+  '50': 7,
+  '100': 10,
+  '300': 14,
+  '500': 17,
+  '1000': 19,
+  '1000plus': 20,
+};
+
+// 生活環境スコア
+const LIFE_SCORES = {
+  housing: { own: 6, rent_solo: 5, rent_fam: 5, home: 4 },
+  food:    { full: 6, tight: 3, lack: 1 },
+  medical: { anytime: 6, hold: 2 },
+  education: { high: 6, middle: 3, none: 0 },
+  net:     { own: 6, share: 3, none: 0 },
+};
+
+// 全体スコア → 世界上位パーセント
+// スコア高いほど上位（数字小さい）
+function scoreToTopPercent(score) {
+  // 補間ポイント [score, topPercent]
+  const points = [
+    [100, 0.5],
+    [95,  1.5],
+    [90,  3],
+    [85,  5],
+    [80,  8],
+    [75,  12],
+    [70,  17],
+    [65,  22],
+    [60,  28],
+    [55,  35],
+    [50,  43],
+    [45,  52],
+    [40,  60],
+    [30,  72],
+    [20,  82],
+    [10,  90],
+    [0,   97],
+  ];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [sHigh, pHigh] = points[i];
+    const [sLow, pLow] = points[i + 1];
+    if (score >= sLow) {
+      const ratio = (score - sLow) / (sHigh - sLow);
+      return pLow + (pHigh - pLow) * ratio;
+    }
+  }
+  return 99;
+}
+
+// スコア帯コメント
+function getScoreComment(score) {
+  if (score >= 90) return { text: '🌟 世界トップクラスの豊かさ', color: 'var(--gold)' };
+  if (score >= 75) return { text: '✨ 世界的に見て非常に豊か', color: 'var(--gold)' };
+  if (score >= 60) return { text: '💚 世界平均を大きく上回る豊かさ', color: 'var(--emerald-light)' };
+  if (score >= 45) return { text: '💪 世界平均以上の豊かさ', color: 'var(--emerald-light)' };
+  return { text: '🌱 世界平均水準', color: 'var(--text)' };
+}
+
+// 世界の同年代人口（参考値・概算）
+function worldPopulationAtAge(age) {
+  // 世界人口 約80億人。年齢分布は単純化
+  // 若い世代ほど多め、高齢者は少なめ
+  if (age <= 5) return 6.5;
+  if (age <= 15) return 12.5;
+  if (age <= 25) return 13;
+  if (age <= 35) return 12;
+  if (age <= 45) return 11;
+  if (age <= 55) return 9;
+  if (age <= 65) return 7;
+  if (age <= 75) return 5;
+  return 2.5;
+}
+
+// 単年人口（億）
+function singleAgeWorldPop(age) {
+  if (age <= 25) return 1.2;
+  if (age <= 50) return 1.1;
+  if (age <= 65) return 0.85;
+  return 0.5;
+}
+
+// 状態
+const state = {
+  age: 30,
+  incomeMode: 'annual',  // annual / monthly / student
+  income: 4000000,        // 年収（円）
+  asset: '0',
+  housing: 'rent_solo',
+  food: 'full',
+  medical: 'anytime',
+  education: 'high',
+  net: 'own',
+};
+
+const $ = id => document.getElementById(id);
+
+// ===== Quick income presets =====
+const ANNUAL_PRESETS = [100, 200, 300, 400, 500, 600, 700, 800, 1000];
+const MONTHLY_PRESETS = [10, 15, 20, 25, 30, 40, 50, 70, 100];
+
+function renderQuickIncome() {
+  const wrap = $('quickIncome');
+  wrap.innerHTML = '';
+  const presets = state.incomeMode === 'monthly' ? MONTHLY_PRESETS : ANNUAL_PRESETS;
+  const label = state.incomeMode === 'monthly' ? '万' : '万';
+  const currentVal = state.incomeMode === 'monthly'
+    ? Math.round(state.income / 12 / 10000)
+    : Math.round(state.income / 10000);
+  presets.forEach(v => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quick-btn' + (v === currentVal ? ' active' : '');
+    btn.dataset.v = v;
+    btn.textContent = v + label;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#quickIncome .quick-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const yen = v * 10000 * (state.incomeMode === 'monthly' ? 12 : 1);
+      state.income = yen;
+      $('incomeInput').value = v;
+    });
+    wrap.appendChild(btn);
+  });
+  $('incomeInput').value = currentVal;
+}
+
+renderQuickIncome();
+
+// ===== Income mode toggle =====
+document.querySelectorAll('#incomeMode .mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#incomeMode .mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.incomeMode = btn.dataset.mode;
+    if (state.incomeMode === 'student') {
+      state.income = 0;
+      $('incomeInputWrap').classList.add('hidden');
+      $('studentMsg').classList.add('show');
+    } else {
+      $('incomeInputWrap').classList.remove('hidden');
+      $('studentMsg').classList.remove('show');
+      renderQuickIncome();
+    }
+  });
+});
+
+// ===== Income input direct =====
+$('incomeInput').addEventListener('input', e => {
+  const v = parseFloat(e.target.value) || 0;
+  const yen = v * 10000 * (state.incomeMode === 'monthly' ? 12 : 1);
+  state.income = yen;
+  // Update active preset button
+  document.querySelectorAll('#quickIncome .quick-btn').forEach(b => {
+    if (parseFloat(b.dataset.v) === v) b.classList.add('active');
+    else b.classList.remove('active');
+  });
+});
+
+// ===== Age input =====
+$('age').addEventListener('input', e => {
+  state.age = parseInt(e.target.value, 10) || 30;
+});
+
+// ===== Asset / Life environment options =====
+function setupOpts(containerId, stateKey) {
+  document.querySelectorAll(`#${containerId} .opt-btn`).forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll(`#${containerId} .opt-btn`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state[stateKey] = btn.dataset.key;
+    });
+  });
+}
+
+setupOpts('assetOpts', 'asset');
+setupOpts('housingOpts', 'housing');
+setupOpts('foodOpts', 'food');
+setupOpts('medicalOpts', 'medical');
+setupOpts('educationOpts', 'education');
+setupOpts('netOpts', 'net');
+
+// ===== Calculate score =====
+function calcScore() {
+  // Income score (50pts)
+  const incomePct = incomeToPercentile(state.income);
+  const incomeScore = Math.round((incomePct / 100) * 50);
+
+  // Asset score (20pts)
+  const assetScore = ASSET_SCORE[state.asset];
+
+  // Life environment score (30pts)
+  const lifeScore =
+    LIFE_SCORES.housing[state.housing] +
+    LIFE_SCORES.food[state.food] +
+    LIFE_SCORES.medical[state.medical] +
+    LIFE_SCORES.education[state.education] +
+    LIFE_SCORES.net[state.net];
+
+  const totalScore = incomeScore + assetScore + lifeScore;
+  const topPercent = scoreToTopPercent(totalScore);
+
+  return {
+    incomeScore, assetScore, lifeScore, totalScore,
+    incomePct, topPercent,
+  };
+}
+
+// ===== Calc button =====
+$('calcBtn').addEventListener('click', () => {
+  $('inputScreen').style.display = 'none';
+  $('loadingScreen').classList.add('show');
+  setTimeout(showResult, 3000);
+});
+
+// ===== Show result =====
+function showResult() {
+  $('loadingScreen').classList.remove('show');
+
+  const r = calcScore();
+  const comment = getScoreComment(r.totalScore);
+
+  const ageWorldPop = singleAgeWorldPop(state.age);
+  // あなたより年収低い人 = 世界人口 × incomePct%
+  const lowerIncomePop = ageWorldPop * (r.incomePct / 100);
+  // 1人/X人 のフォーマット
+  const ratio = r.incomePct > 50
+    ? Math.round(100 / (100 - r.incomePct))
+    : 1;
+
+  // 学生モードの場合の特別メッセージ
+  const isStudent = state.incomeMode === 'student';
+
+  const topPercentStr = r.topPercent < 1 ? r.topPercent.toFixed(1) : Math.round(r.topPercent).toString();
+
+  let html = `
+    <div class="main-display">
+      <div class="earth-icon">🌍</div>
+      <div class="label-top">世界の同い年 <strong>${state.age}歳</strong> の中で<br>あなたは</div>
+      <div class="upper-line">上位</div>
+      <div class="main-num" id="mainNum">100</div>
+      <div class="main-unit">% の豊かさ</div>
+      <div class="descriptor">${comment.text}</div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-label">あなたの豊かさ指数</div>
+      <div class="score-num">${r.totalScore} <span style="font-size:1.1rem;color:var(--text-dim);">/ 100</span></div>
+      <div class="score-rate-comment">${comment.text}</div>
+    </div>
+
+    <div class="section-title">🌍 3つの比較カード</div>
+
+    <div class="compare-card" style="animation-delay:0s;">
+      <h3>💴 収入の比較</h3>
+      <div class="big-text">
+        あなたの${state.incomeMode === 'student' ? '生活水準' : '年収'}は<br>
+        世界の同年代の <strong>${ratio}人に1人</strong> しか<br>
+        届かない水準です
+      </div>
+      <div class="detail">
+        世界には ${state.age}歳の人が約 <strong style="color:var(--gold);">${(ageWorldPop * 100).toFixed(1)}百万人</strong> います。<br>
+        ${state.incomeMode === 'student' ? 'あなたが今アクセスできている環境' : 'あなたより年収が低い人'} は約 <strong style="color:var(--emerald-light);">${(lowerIncomePop * 100).toFixed(1)}百万人</strong> います。
+      </div>
+    </div>
+
+    <div class="compare-card" style="animation-delay:0.15s;">
+      <h3>✅ 生活水準の比較</h3>
+      <div class="big-text" style="font-size:0.95rem;">
+        以下は世界ではまだ <strong>当たり前ではない</strong> ことです
+      </div>
+      <ul class="check-list">
+        <li style="animation-delay:0.3s;">毎日3食食べられる
+          <span class="stat">世界の <strong>約8億人</strong> が食糧不安を抱えている</span>
+        </li>
+        <li style="animation-delay:0.4s;">病院に行ける（国民皆保険）
+          <span class="stat">世界人口の <strong>約半数</strong> が医療アクセスに困難を抱える</span>
+        </li>
+        <li style="animation-delay:0.5s;">スマホ・PCを持っている
+          <span class="stat">世界の <strong>約33%</strong> がインターネット未接続</span>
+        </li>
+        <li style="animation-delay:0.6s;">安全な水を飲める
+          <span class="stat">世界の <strong>約22億人</strong> が清潔な水にアクセスできない</span>
+        </li>
+        <li style="animation-delay:0.7s;">義務教育を受けた
+          <span class="stat">世界の <strong>約7億7000万人</strong> が読み書きできない</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="compare-card" style="animation-delay:0.3s;">
+      <h3>🇯🇵 日本にいることのアドバンテージ</h3>
+      <div class="big-text" style="font-size:0.95rem;">
+        日本に住んでいるだけで<br>
+        <strong>無料で得ているもの</strong>
+      </div>
+      <ul class="advantage-list">
+        <li>世界3位の平均寿命（<strong>84.3歳</strong>）</li>
+        <li>世界トップクラスの治安（殺人率は世界の <strong>1/8</strong>）</li>
+        <li><strong>国民皆保険制度</strong>（世界でも稀な制度）</li>
+        <li>高品質な公共交通機関（電車の遅延は世界最少クラス）</li>
+        <li>24時間コンビニ・自販機がある生活</li>
+        <li>水道水を <strong>そのまま飲める</strong>（世界で約11カ国だけ）</li>
+      </ul>
+    </div>
+  `;
+
+  // 視点を変えるメッセージ
+  if (isStudent) {
+    html += `
+      <div class="perspective-card">
+        <div class="text">
+          収入がない今でも<br>
+          <strong>日本の教育</strong>を受けられていること<br>
+          <strong>安全な環境</strong>にいること<br>
+          <strong>インターネット</strong>にアクセスできること<br><br>
+          これだけで世界の同年代の<br>
+          <strong style="font-size:1.3rem;">上位 ${topPercentStr}%</strong> に入っています。
+        </div>
+        <div class="quote">
+          あなたが今持っているものは、<br>
+          世界では特別なものです。
+        </div>
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="perspective-card">
+        <div class="text">
+          日本の中で比べると<br>
+          「自分は豊かじゃない」と<br>
+          感じることがあるかもしれません。<br><br>
+          でも世界の <strong>${state.age}歳</strong> と比べると<br>
+          あなたはすでに<br>
+          <strong style="font-size:1.3rem;">上位 ${topPercentStr}%</strong> にいます。
+        </div>
+        <div class="quote">
+          これは現状に満足しろということではありません。<br>
+          ただ、今自分が持っているものを<br>
+          一度だけ、正確に数えてみてほしいのです。
+        </div>
+      </div>
+    `;
+  }
+
+  // 行動提案
+  const actions = getActions(r.topPercent, isStudent);
+  html += `
+    <div class="section-title">💎 この豊かさをさらに活かすために</div>
+    <div class="action-list">
+      ${actions.map((a, i) => `
+        <div class="action-item" style="animation-delay:${i*0.1}s;">
+          <div class="num">${i+1}</div>
+          <div class="text">${a}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  $('resultContent').innerHTML = html;
+  $('resultScreen').classList.add('show');
+
+  // Animate main number countdown (100 → topPercent)
+  animateCountdown($('mainNum'), 100, r.topPercent);
+
+  // Save for share
+  $('resultContent').dataset.score = r.totalScore;
+  $('resultContent').dataset.topPercent = topPercentStr;
+  $('resultContent').dataset.age = state.age;
+  $('resultContent').dataset.comment = comment.text.replace(/[🌟✨💚💪🌱]\s*/, '');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getActions(topPercent, isStudent) {
+  if (isStudent) {
+    return [
+      '今受けている教育を1日1時間でも深掘りする（将来の選択肢が増える）',
+      'インターネットを使って、世界中の無料学習リソース（YouTube・無料コースなど）を活用する',
+      'バイト・副業を始めて、自分でお金を生む経験を積む',
+    ];
+  }
+  if (topPercent < 25) {
+    return [
+      '今の生活水準を守りながら、月収の10%を将来への投資に回す',
+      '今の収入をベースに、副業で第2の収入源を作る',
+      'この豊かさを「誰かのために使う」選択肢を考える（寄付・社会貢献）',
+    ];
+  }
+  if (topPercent < 50) {
+    return [
+      '今の生活費を見直して、月1万円の積立投資を始める',
+      'スキルアップで次のステージを目指す（資格・勉強・転職準備）',
+      'この環境を活かして副業に挑戦する（在宅でできるものから）',
+    ];
+  }
+  return [
+    '今持っているものを正確に把握する（家計簿を1ヶ月だけつけてみる）',
+    '医療・教育・安全という土台を活かして、稼ぎを増やす行動を始める',
+    'まず月1万円の緊急用貯金を始める（口座を分けるだけでOK）',
+  ];
+}
+
+function animateCountdown(el, from, to) {
+  const duration = 2000;
+  const startTime = performance.now();
+  function tick(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const val = from - (from - to) * eased;
+    el.textContent = val < 1 ? val.toFixed(1) : Math.round(val).toString();
+    if (progress < 1) requestAnimationFrame(tick);
+    else el.textContent = to < 1 ? to.toFixed(1) : Math.round(to).toString();
+  }
+  requestAnimationFrame(tick);
+}
+
+// ===== Retry =====
+$('retryBtn').addEventListener('click', () => {
+  $('resultScreen').classList.remove('show');
+  $('inputScreen').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// ===== Share =====
+function buildShareText() {
+  const c = $('resultContent');
+  return `世界の同い年と自分の豊かさを比べてみた🌍
+
+結果：世界の同年代の中で
+上位 ${c.dataset.topPercent}%（豊かさ指数 ${c.dataset.score}/100）
+${c.dataset.comment}
+
+日本に住んでいるだけで
+こんなにアドバンテージがあるとは思わなかった
+
+↓あなたも計算してみて（無料）
+https://example.com/
+
+#豊かさ指数 #世界と比較 #自己肯定感`;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('📋 コピーしました！');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('📋 コピーしました！'); }
+    catch (err) { showToast('コピーに失敗しました'); }
+    document.body.removeChild(ta);
+  }
+}
+
+$('copyBtn').addEventListener('click', () => copyText(buildShareText()));
+$('xBtn').addEventListener('click', () => {
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(buildShareText()), '_blank', 'noopener');
+});
+
+// Toast
+let toastTimer;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+</script>
+
+</body>
+</html>
